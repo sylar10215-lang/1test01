@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>เอาชีวิตรอดในป่าอาถรรพ์ - Wilderness Survival 2D</title>
+  <title>เอาชีวิตรอดในป่าอาถรรพ์ - Wilderness Survival 2D (7800x7800 Edition)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -141,17 +141,20 @@
         </div>
       </div>
 
-      <!-- กลางบน: นาฬิกาวัน-คืน + ไบโอม + แถบเลือดบอส + ข้อความแจ้งเตือน -->
-      <div class="flex flex-col items-center gap-1.5 flex-1 max-w-md mx-auto">
+      <!-- กลางบน: นาฬิกาวัน-คืน + สภาพอากาศ + ไบโอม + แถบเลือดบอส -->
+      <div class="flex flex-col items-center gap-1.5 flex-1 max-w-lg mx-auto">
         <div class="glass-panel pointer-events-auto rounded-2xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3">
           <span id="timeIcon" class="text-xl sm:text-2xl">☀️</span>
           <div class="text-left">
             <div class="text-xs sm:text-sm font-bold text-sky-400 leading-tight">วันที่ <span id="dayCount">1</span></div>
-            <div id="timeLabel" class="text-[11px] text-slate-300">กลางวัน</div>
+            <div id="timeLabel" class="text-[11px] text-slate-300">กลางวัน • แจ่มใส</div>
           </div>
           <div class="h-6 w-px bg-slate-700"></div>
           <div id="biomeBadge" class="hidden sm:block text-[11px] font-semibold text-emerald-300 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-700/80">
             🌿 ทุ่งหญ้ามรกต
+          </div>
+          <div id="fpsBadge" class="hidden md:block text-[10px] font-mono text-slate-400 bg-slate-950/70 px-1.5 py-0.5 rounded border border-slate-800">
+            60 FPS
           </div>
           <button id="muteBtn" title="เปิด/ปิดเสียง" class="game-btn bg-slate-800 hover:bg-slate-700 text-slate-200 p-1.5 rounded-xl border border-slate-600 text-xs">
             🔊
@@ -165,7 +168,7 @@
         <div id="bossHud" class="hidden glass-panel w-full rounded-2xl p-2 border-purple-500/60 bg-slate-950/90">
           <div class="flex justify-between items-center text-xs font-bold mb-1 px-1">
             <span id="bossNameText" class="text-purple-400 flex items-center gap-1">👑 ราชันย์กวางอเวจี (เฟส 1)</span>
-            <span id="bossHpText" class="font-mono text-purple-200">450/450</span>
+            <span id="bossHpText" class="font-mono text-purple-200">480/480</span>
           </div>
           <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-purple-500/40">
             <div id="bossHpBar" class="bar-fill h-full bg-gradient-to-r from-purple-700 via-fuchsia-500 to-rose-500 rounded-full" style="width: 100%"></div>
@@ -178,25 +181,21 @@
         </div>
       </div>
 
-      <!-- ขวาบน: แผนที่ย่อ (Minimap) + หน้าต่างช่องเก็บของ 6 ช่องใต้แมพ + ทรัพยากรดิบ -->
+      <!-- ขวาบน: แผนที่ย่อ (Minimap) + ช่องเก็บของ 6 ช่อง + ทรัพยากรดิบ -->
       <div class="flex flex-col items-end gap-1.5">
-        <!-- แผนที่ย่อ -->
-        <div class="glass-panel pointer-events-auto rounded-2xl p-1.5">
-          <canvas id="minimapCanvas" width="132" height="132" class="rounded-xl bg-slate-950 border border-slate-800 w-24 h-24 sm:w-[132px] sm:h-[132px]"></canvas>
+        <div class="glass-panel pointer-events-auto rounded-2xl p-1.5 relative">
+          <canvas id="minimapCanvas" width="136" height="136" class="rounded-xl bg-slate-950 border border-slate-800 w-24 h-24 sm:w-[136px] sm:h-[136px]"></canvas>
+          <span id="coordsText" class="absolute bottom-2 left-3 text-[9px] font-mono text-slate-300/80 bg-slate-950/75 px-1 rounded">3900, 3900</span>
         </div>
 
-        <!-- หน้าต่างช่องเก็บของ 6 ช่องใต้แมพ (Hotbar 1-6 พร้อมเกรด & แถบความทนทาน) -->
         <div class="glass-panel pointer-events-auto rounded-2xl p-1.5 sm:p-2">
           <div class="flex justify-between items-center px-1 mb-1">
-            <span class="text-[10px] font-bold text-sky-400">🎒 ช่องเก็บของ (กด 1-6)</span>
+            <span class="text-[10px] font-bold text-sky-400">🎒 ช่องเก็บของ (1-6)</span>
             <span id="equippedLabel" class="text-[10px] text-slate-300 font-semibold">✊ มือเปล่า</span>
           </div>
-          <div id="hotbarGrid" class="grid grid-cols-3 gap-1.5">
-            <!-- สร้างช่อง 1-6 ด้วย JS -->
-          </div>
+          <div id="hotbarGrid" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
-        <!-- คลังทรัพยากร 7 ชนิด (ไม้ หิน เหล็ก ทอง ดินปืน เบอร์รี่ อาหารสุก) -->
         <div class="glass-panel pointer-events-auto rounded-2xl p-1.5 sm:p-2">
           <div class="grid grid-cols-4 gap-1 text-center text-[10px] sm:text-[11px]">
             <div class="bg-slate-900/90 rounded-lg px-1.5 py-0.5 border border-slate-700/80" title="ไม้">
@@ -225,9 +224,8 @@
       </div>
     </div>
 
-    <!-- ส่วนล่าง: ปุ่มควบคุมมือถือ + แผงคราฟต์อาวุธ/อุปกรณ์ครบครัน -->
+    <!-- ส่วนล่าง: ปุ่มควบคุมมือถือ + แผงคราฟต์ -->
     <div class="flex flex-col gap-2">
-      
       <div id="mobileControls" class="flex justify-between items-end px-1 sm:px-4 md:hidden">
         <div id="joystickZone" class="pointer-events-auto relative w-28 h-28 rounded-full bg-slate-900/60 border-2 border-sky-400/35 backdrop-blur-sm flex items-center justify-center">
           <div id="joystickKnob" class="w-11 h-11 rounded-full bg-sky-400/50 border-2 border-sky-300 shadow-lg pointer-events-none transition-transform duration-75"></div>
@@ -251,11 +249,8 @@
         </div>
       </div>
 
-      <!-- แถบคราฟต์อาวุธ อุปกรณ์ และอาหาร (จัดหมวดหมู่ชัดเจน) -->
       <div class="flex justify-center">
         <div class="glass-panel pointer-events-auto rounded-2xl p-1.5 sm:p-2 flex flex-wrap justify-center gap-1 sm:gap-1.5 max-w-full">
-          
-          <!-- หอกไม้ (เกรด I) -->
           <button id="btnCraftSpear" onclick="craftItem('spear')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🔱</span>
             <div>
@@ -264,7 +259,6 @@
             </div>
           </button>
 
-          <!-- ขวานหิน (เกรด I) -->
           <button id="btnCraftStoneAxe" onclick="craftItem('stone_axe')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🪓</span>
             <div>
@@ -273,7 +267,6 @@
             </div>
           </button>
 
-          <!-- ดาบเหล็ก (เกรด II) -->
           <button id="btnCraftIronSword" onclick="craftItem('iron_sword')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-cyan-600/60 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🗡️</span>
             <div>
@@ -282,7 +275,6 @@
             </div>
           </button>
 
-          <!-- อีเต้อเหล็ก (เกรด II) -->
           <button id="btnCraftIronPick" onclick="craftItem('iron_pick')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-cyan-600/60 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">⛏️</span>
             <div>
@@ -291,7 +283,6 @@
             </div>
           </button>
 
-          <!-- ค้อนสงครามทองคำ (เกรด III) -->
           <button id="btnCraftGoldHammer" onclick="craftItem('gold_hammer')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-yellow-500/60 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🔨</span>
             <div>
@@ -300,7 +291,6 @@
             </div>
           </button>
 
-          <!-- ปืนคาบศิลา (เกรด III) -->
           <button id="btnCraftMusket" onclick="craftItem('musket')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-orange-500/60 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🔫</span>
             <div>
@@ -309,7 +299,6 @@
             </div>
           </button>
 
-          <!-- ระเบิดดินปืน -->
           <button id="btnCraftBomb" onclick="craftItem('bomb')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-rose-500/60 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">💣</span>
             <div>
@@ -318,7 +307,6 @@
             </div>
           </button>
 
-          <!-- ตะเกียงทองคำ -->
           <button id="btnCraftLantern" onclick="craftItem('lantern')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-amber-500/50 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🏮</span>
             <div>
@@ -327,7 +315,6 @@
             </div>
           </button>
 
-          <!-- กองไฟ -->
           <button id="btnCraftCampfire" onclick="craftItem('campfire')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🔥</span>
             <div>
@@ -336,7 +323,6 @@
             </div>
           </button>
 
-          <!-- กำแพงเหล็ก -->
           <button id="btnCraftWall" onclick="craftItem('wall')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🛡️</span>
             <div>
@@ -345,7 +331,6 @@
             </div>
           </button>
 
-          <!-- สตูว์เนื้อป่า -->
           <button id="btnCraftStew" onclick="craftItem('stew')" class="game-btn bg-slate-800/95 hover:bg-slate-700 border border-emerald-500/50 rounded-xl px-2 py-1 flex items-center gap-1 text-left">
             <span class="text-base sm:text-lg">🍲</span>
             <div>
@@ -353,7 +338,6 @@
               <div class="text-[9px] text-slate-400">🍖1 🍒2</div>
             </div>
           </button>
-
         </div>
       </div>
     </div>
@@ -368,20 +352,20 @@
       <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wide">
         เอาชีวิตรอดในป่าอาถรรพ์
       </h1>
-      <p class="text-sky-400 text-xs sm:text-sm font-semibold mb-4">REALISTIC NATURE • 6-SLOT DURABILITY INVENTORY • 4 BIOMES</p>
+      <p class="text-sky-400 text-xs sm:text-sm font-semibold mb-4">MEGA MAP 7800x7800 • SPATIAL ZERO-LAG ENGINE • REALISTIC WEATHER</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left mb-4">
         <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-cyan-500/30">
-          <div class="text-xs font-bold text-cyan-300">🎒 ช่องเก็บของ 6 ช่อง & ความทนทาน</div>
-          <p class="text-[11px] text-slate-400 mt-0.5">กดเลข <b>1-6</b> สลับอาวุธ/อุปกรณ์ ทุกชิ้นมีเกรด <b>I-III</b> และค่าความทนทาน พังแล้วคราฟต์ใหม่ได้</p>
+          <div class="text-xs font-bold text-cyan-300">🗺️ แมพกว้างขึ้น 2.25 เท่า</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">พื้นที่สำรวจขนาดยักษ์ <b>7800x7800</b> พร้อมระบบ Spatial Grid ทำให้เล่นลื่น 60 FPS ไม่กระตุก</p>
         </div>
         <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-amber-500/30">
-          <div class="text-xs font-bold text-amber-300">⛏️ ทรัพยากรใหม่ครบชุด</div>
-          <p class="text-[11px] text-slate-400 mt-0.5">ขุดหา <b>แร่เหล็ก ⛓️ ทองคำ 🪙 ดินปืน 🧨</b> ล่าเนื้อป่า 🍖 และสำรวจแม่น้ำสายยาวคดเคี้ยว</p>
+          <div class="text-xs font-bold text-amber-300">🌦️ สภาพอากาศ & ธรรมชาติสมจริง</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">มีทั้ง <b>ฝนตก หมอกลอยเหนือพื้น รอยเท้า เงาเปลี่ยนตามเวลา</b> แม่น้ำสายหลัก และแควน้ำสาขา</p>
         </div>
         <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-purple-500/40">
-          <div class="text-xs font-bold text-purple-400">🔫 อาวุธ & ระเบิดดินปืน</div>
-          <p class="text-[11px] text-slate-400 mt-0.5">สร้าง <b>ดาบเหล็ก ค้อนทอง ปืนคาบศิลา ระเบิดดินปืน</b> เพื่อปราบบอสราชันย์กวางอเวจี</p>
+          <div class="text-xs font-bold text-purple-400">🔫 อาวุธ เกรด I-III & บอส</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">คราฟต์ <b>ดาบเหล็ก ค้อนทอง ปืนคาบศิลา ระเบิดดินปืน</b> เพื่อปราบบอสราชันย์กวางอเวจี</p>
         </div>
       </div>
 
@@ -513,6 +497,10 @@
       playerHurt() { this.playTone(120, 'sawtooth', 0.3, 0.25, 42); }
       growl() { this.playTone(95, 'sawtooth', 0.35, 0.16, 48); }
       slam() { this.playTone(75, 'triangle', 0.45, 0.28, 28); }
+      thunder() {
+        this.playTone(68, 'sawtooth', 0.85, 0.22, 24);
+        setTimeout(() => this.playTone(52, 'triangle', 0.7, 0.18, 20), 160);
+      }
       bossRoar() {
         this.playTone(110, 'sawtooth', 0.55, 0.22, 38);
         setTimeout(() => this.playTone(85, 'square', 0.45, 0.18, 32), 120);
@@ -531,7 +519,7 @@
 
     /**
      * ============================================================================
-     * 2. ข้อมูลอาวุธ เกรด และค่าความทนทาน (Item & Durability Catalog)
+     * 2. ข้อมูลอาวุธ เกรด และค่าความทนทาน
      * ============================================================================
      */
     const ITEM_DB = {
@@ -579,22 +567,75 @@
 
     /**
      * ============================================================================
-     * 3. ตัวแปรโลกของเกม (ขยาย 4 เท่า, วันละ 180 วิ, หิว-กระหายลดช้าลง 50%)
+     * 3. โครงสร้าง Spatial Grid (หัวใจสำคัญที่ทำให้แมพใหญ่ 7800x7800 ลื่น 60 FPS)
+     * ============================================================================
+     */
+    class SpatialGrid {
+      constructor(cellSize) {
+        this.cellSize = cellSize;
+        this.cells = new Map();
+      }
+      clear() {
+        this.cells.clear();
+      }
+      _key(cx, cy) {
+        return `${cx},${cy}`;
+      }
+      insert(item) {
+        const cx = Math.floor(item.x / this.cellSize);
+        const cy = Math.floor(item.y / this.cellSize);
+        const k = this._key(cx, cy);
+        if (!this.cells.has(k)) this.cells.set(k, []);
+        this.cells.get(k).push(item);
+      }
+      queryRect(minX, minY, maxX, maxY) {
+        const startX = Math.floor(minX / this.cellSize);
+        const endX = Math.floor(maxX / this.cellSize);
+        const startY = Math.floor(minY / this.cellSize);
+        const endY = Math.floor(maxY / this.cellSize);
+        const results = [];
+        for (let cx = startX; cx <= endX; cx++) {
+          for (let cy = startY; cy <= endY; cy++) {
+            const bucket = this.cells.get(this._key(cx, cy));
+            if (bucket) {
+              for (let i = 0; i < bucket.length; i++) {
+                results.push(bucket[i]);
+              }
+            }
+          }
+        }
+        return results;
+      }
+      queryRadius(x, y, radius) {
+        return this.queryRect(x - radius, y - radius, x + radius, y + radius);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. ตัวแปรโลกของเกม (ขยายเป็น 7800x7800 พร้อม Offscreen Canvas)
      * ============================================================================
      */
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const minimapCanvas = document.getElementById('minimapCanvas');
     const mctx = minimapCanvas.getContext('2d');
 
-    const WORLD_WIDTH = 5200;
-    const WORLD_HEIGHT = 5200;
+    const lightCanvas = document.createElement('canvas');
+    const lctx = lightCanvas.getContext('2d');
+
+    const WORLD_WIDTH = 7800;
+    const WORLD_HEIGHT = 7800;
     const DAY_LENGTH = 180;
     const HUNGER_DRAIN_RATE = 0.55;
     const THIRST_DRAIN_RATE = 0.725;
 
     let gameState = 'START';
     let lastTime = 0;
+    let fpsCounter = 60;
+    let fpsTimer = 0;
+    let frameCount = 0;
+    let minimapTimer = 0;
     let toastTimer = null;
     let screenShake = 0;
 
@@ -605,17 +646,26 @@
     let isNight = false;
     let bossSpawnedTonight = false;
 
+    let weather = 'CLEAR';
+    let weatherTimer = 55;
+    let lightningFlash = 0;
+    let raindrops = [];
+
     let player = {};
-    let hotbar = [null, null, null, null, null, null]; // ช่องเก็บของ 6 ช่องใต้แมพ
+    let hotbar = [null, null, null, null, null, null];
     let selectedSlot = 0;
 
     let inventory = { wood: 0, stone: 0, iron: 0, gold: 0, gunpowder: 0, berry: 0, meat: 0 };
     let stats = { kills: 0, gathered: 0, deathReason: '' };
 
-    let riverPoints = []; // แม่น้ำสายคดเคี้ยวพาดผ่านแผนที่
+    let riverPoints = [];
+    let tributaryPoints = [];
     let ponds = [];
     let grassTufts = [];
+    let groundDetails = [];
     let fireflies = [];
+    let mistClouds = [];
+    let footprints = [];
     let resources = [];
     let structures = [];
     let monsters = [];
@@ -624,53 +674,56 @@
     let particles = [];
     let floatingTexts = [];
 
+    const resourceGrid = new SpatialGrid(450);
+    const foliageGrid = new SpatialGrid(450);
+
     const keys = {};
     const joystick = { active: false, dx: 0, dy: 0 };
     let touchSprinting = false;
     let usingMouseAim = false;
 
     function getBiomeAt(x, y) {
-      if (y > 3350) {
+      if (y > 5050) {
         return {
           id: 'bog',
           label: '🌑 หนองบึงต้องสาป',
-          ground: '#16221d',
-          grassStroke: '#263b33',
-          treeDark: '#1b332b',
-          treeMid: '#25473c',
-          treeLight: '#3b6e5c'
+          ground: '#14201b',
+          grassStroke: '#243a31',
+          treeDark: '#193028',
+          treeMid: '#234439',
+          treeLight: '#366655'
         };
       }
-      if (x < 2250 && y < 2350) {
+      if (x < 3350 && y < 3500) {
         return {
           id: 'pine',
           label: '🌲 ป่าสนทึบ',
-          ground: '#11261b',
-          grassStroke: '#1d402d',
-          treeDark: '#0b3b24',
-          treeMid: '#13663e',
-          treeLight: '#22995f'
+          ground: '#102419',
+          grassStroke: '#1b3d2b',
+          treeDark: '#09331f',
+          treeMid: '#125c38',
+          treeLight: '#1f8a55'
         };
       }
-      if (x > 2950 && y < 2450) {
+      if (x > 4450 && y < 3650) {
         return {
           id: 'highland',
           label: '🏜️ ที่ราบหินผา',
-          ground: '#2a2621',
-          grassStroke: '#423c34',
-          treeDark: '#3f3629',
-          treeMid: '#5c4e3b',
-          treeLight: '#857256'
+          ground: '#28241f',
+          grassStroke: '#403a32',
+          treeDark: '#3b3226',
+          treeMid: '#574a38',
+          treeLight: '#7d6b50'
         };
       }
       return {
         id: 'meadow',
         label: '🌿 ทุ่งหญ้ามรกต',
-        ground: '#162c20',
-        grassStroke: '#224733',
-        treeDark: '#14532d',
-        treeMid: '#16a34a',
-        treeLight: '#4ade80'
+        ground: '#152a1e',
+        grassStroke: '#214531',
+        treeDark: '#134e2a',
+        treeMid: '#159945',
+        treeLight: '#42d476'
       };
     }
 
@@ -687,6 +740,7 @@
     }
 
     function spawnParticles(x, y, color, count = 6, speedMax = 110) {
+      if (particles.length > 260) return;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 35 + Math.random() * speedMax;
@@ -694,27 +748,38 @@
           x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 2.5 + Math.random() * 4.5,
+          size: 2.5 + Math.random() * 4.2,
           color,
           life: 0.35 + Math.random() * 0.3
         });
       }
     }
 
-    // เช็กระยะห่างจากแม่น้ำคดเคี้ยว
     function getDistanceToRiver(x, y) {
       let minD = Infinity;
-      for (let i = 0; i < riverPoints.length; i += 2) {
+      const approxIdx = Math.max(0, Math.min(riverPoints.length - 1, Math.floor((y + 100) / 70)));
+      const startI = Math.max(0, approxIdx - 5);
+      const endI = Math.min(riverPoints.length - 1, approxIdx + 5);
+
+      for (let i = startI; i <= endI; i++) {
         const rp = riverPoints[i];
         const d = Math.hypot(x - rp.x, y - rp.y) - rp.width;
         if (d < minD) minD = d;
+      }
+
+      if (x > 3000 && y > 2200 && y < 5600) {
+        for (let i = 0; i < tributaryPoints.length; i += 2) {
+          const tp = tributaryPoints[i];
+          const d = Math.hypot(x - tp.x, y - tp.y) - tp.width;
+          if (d < minD) minD = d;
+        }
       }
       return minD;
     }
 
     /**
      * ============================================================================
-     * 4. การสร้างโลก แม่น้ำสมจริง และทรัพยากรทุกชนิด
+     * 5. การสร้างโลกขนาดยักษ์ 7800x7800 และบันทึกลง Spatial Grid
      * ============================================================================
      */
     function initGame() {
@@ -722,7 +787,7 @@
         x: WORLD_WIDTH / 2,
         y: WORLD_HEIGHT / 2,
         radius: 19,
-        speed: 205,
+        speed: 210,
         hp: 100,
         maxHp: 100,
         hunger: 100,
@@ -730,6 +795,7 @@
         stamina: 100,
         facingAngle: 0,
         walkCycle: 0,
+        footprintTimer: 0,
         attackTimer: 0,
         attackCooldown: 0,
         invulnTimer: 0
@@ -744,12 +810,19 @@
       daysSurvived = 1;
       isNight = false;
       bossSpawnedTonight = false;
+      weather = 'CLEAR';
+      weatherTimer = 65;
+      lightningFlash = 0;
       screenShake = 0;
 
       riverPoints = [];
+      tributaryPoints = [];
       ponds = [];
       grassTufts = [];
+      groundDetails = [];
       fireflies = [];
+      mistClouds = [];
+      footprints = [];
       resources = [];
       structures = [];
       monsters = [];
@@ -758,29 +831,76 @@
       particles = [];
       floatingTexts = [];
 
-      // สร้างแม่น้ำสายหลักคดเคี้ยวตามธรรมชาติพาดผ่านโลก
-      for (let y = -100; y <= WORLD_HEIGHT + 100; y += 55) {
-        const wave1 = Math.sin(y * 0.0014) * 520;
-        const wave2 = Math.cos(y * 0.0035) * 180;
-        const rx = 2150 + wave1 + wave2;
-        const rWidth = 72 + Math.sin(y * 0.004) * 18;
+      resourceGrid.clear();
+      foliageGrid.clear();
+
+      for (let y = -100; y <= WORLD_HEIGHT + 100; y += 70) {
+        const wave1 = Math.sin(y * 0.0011) * 780;
+        const wave2 = Math.cos(y * 0.0028) * 260;
+        const rx = 3250 + wave1 + wave2;
+        const rWidth = 78 + Math.sin(y * 0.0035) * 20;
         riverPoints.push({ x: rx, y, width: rWidth });
       }
 
-      // กอหญ้าพลิ้วไหว
-      for (let i = 0; i < 720; i++) {
+      for (let x = 3250; x <= WORLD_WIDTH + 100; x += 75) {
+        const ty = 3850 + Math.sin((x - 3250) * 0.0018) * 480 + (x - 3250) * 0.25;
+        tributaryPoints.push({ x, y: ty, width: 48 });
+      }
+
+      for (let i = 0; i < 1800; i++) {
+        const dx = Math.random() * WORLD_WIDTH;
+        const dy = Math.random() * WORLD_HEIGHT;
+        if (getDistanceToRiver(dx, dy) < 20) continue;
+        const biomeId = getBiomeAt(dx, dy).id;
+        let kind = 'pebble';
+        let color = '#475569';
+        let r = 2 + Math.random() * 3.5;
+
+        if (biomeId === 'meadow' && Math.random() < 0.45) {
+          kind = 'flower';
+          color = Math.random() < 0.5 ? '#facc15' : '#f472b6';
+          r = 2.5;
+        } else if (biomeId === 'bog' && Math.random() < 0.55) {
+          kind = 'mud';
+          color = '#0d1713';
+          r = 14 + Math.random() * 22;
+        } else if (biomeId === 'highland') {
+          kind = 'crack';
+          color = '#1c1917';
+          r = 6 + Math.random() * 10;
+        }
+
+        const item = { kind, x: dx, y: dy, r, color, angle: Math.random() * Math.PI };
+        groundDetails.push(item);
+        foliageGrid.insert(item);
+      }
+
+      for (let i = 0; i < 1600; i++) {
         const gx = Math.random() * WORLD_WIDTH;
         const gy = Math.random() * WORLD_HEIGHT;
         if (getDistanceToRiver(gx, gy) < 25) continue;
-        grassTufts.push({
+        const tuft = {
+          kind: 'grass',
           x: gx, y: gy,
-          scale: 0.7 + Math.random() * 0.7,
+          scale: 0.75 + Math.random() * 0.7,
           swayOffset: Math.random() * Math.PI * 2
+        };
+        grassTufts.push(tuft);
+        foliageGrid.insert(tuft);
+      }
+
+      for (let i = 0; i < 55; i++) {
+        mistClouds.push({
+          x: Math.random() * WORLD_WIDTH,
+          y: Math.random() * WORLD_HEIGHT,
+          rx: 180 + Math.random() * 220,
+          ry: 70 + Math.random() * 90,
+          vx: 8 + Math.random() * 12,
+          alpha: 0.04 + Math.random() * 0.05
         });
       }
 
-      // หิ่งห้อยยามค่ำคืน
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 240; i++) {
         fireflies.push({
           x: Math.random() * WORLD_WIDTH,
           y: Math.random() * WORLD_HEIGHT,
@@ -789,24 +909,33 @@
         });
       }
 
-      // บ่อน้ำเสริมตามจุดต่างๆ
-      for (let i = 0; i < 9; i++) {
-        const px = 320 + Math.random() * (WORLD_WIDTH - 640);
-        const py = 320 + Math.random() * (WORLD_HEIGHT - 640);
-        if (getDistanceToRiver(px, py) < 180 || Math.hypot(px - player.x, py - player.y) < 160) continue;
-        ponds.push({ x: px, y: py, radius: 70 + Math.random() * 45 });
+      for (let i = 0; i < 16; i++) {
+        const px = 380 + Math.random() * (WORLD_WIDTH - 760);
+        const py = 380 + Math.random() * (WORLD_HEIGHT - 760);
+        if (getDistanceToRiver(px, py) < 220 || Math.hypot(px - player.x, py - player.y) < 180) continue;
+        ponds.push({ x: px, y: py, radius: 75 + Math.random() * 55 });
       }
 
-      // กระจายทรัพยากรทั้งหมด (ต้นไม้, หิน, แร่เหล็ก, แร่ทองคำ, ดินปืน, พุ่มเบอร์รี่)
-      spawnResources('tree', 185);
-      spawnResources('rock', 95);
-      spawnResources('iron', 65);
-      spawnResources('gold', 42);
-      spawnResources('gunpowder', 45);
-      spawnResources('berry', 95);
+      spawnResources('tree', 380);
+      spawnResources('rock', 190);
+      spawnResources('iron', 135);
+      spawnResources('gold', 90);
+      spawnResources('gunpowder', 95);
+      spawnResources('berry', 190);
+
+      raindrops = [];
+      for (let i = 0; i < 140; i++) {
+        raindrops.push({
+          x: Math.random() * 1920,
+          y: Math.random() * 1080,
+          len: 14 + Math.random() * 12,
+          speed: 650 + Math.random() * 250
+        });
+      }
 
       renderHotbarUI();
       updateHUD();
+      drawMinimap();
     }
 
     function spawnResources(type, count) {
@@ -814,47 +943,49 @@
       let attempts = 0;
       while (placed < count && attempts < count * 25) {
         attempts++;
-        const x = 120 + Math.random() * (WORLD_WIDTH - 240);
-        const y = 120 + Math.random() * (WORLD_HEIGHT - 240);
+        const x = 140 + Math.random() * (WORLD_WIDTH - 280);
+        const y = 140 + Math.random() * (WORLD_HEIGHT - 280);
 
-        if (Math.hypot(x - player.x, y - player.y) < 140) continue;
-        if (getDistanceToRiver(x, y) < 48) continue;
+        if (Math.hypot(x - player.x, y - player.y) < 150) continue;
+        if (getDistanceToRiver(x, y) < 55) continue;
 
         const biome = getBiomeAt(x, y).id;
-        if ((type === 'iron' || type === 'gold') && biome === 'pine' && Math.random() < 0.75) continue;
-        if (type === 'gunpowder' && biome !== 'bog' && biome !== 'highland' && Math.random() < 0.7) continue;
+        if ((type === 'iron' || type === 'gold') && biome === 'pine' && Math.random() < 0.72) continue;
+        if (type === 'gunpowder' && biome !== 'bog' && biome !== 'highland' && Math.random() < 0.68) continue;
 
         let badSpot = false;
         for (const p of ponds) {
-          if (Math.hypot(x - p.x, y - p.y) < p.radius + 45) { badSpot = true; break; }
+          if (Math.hypot(x - p.x, y - p.y) < p.radius + 48) { badSpot = true; break; }
         }
         if (badSpot) continue;
 
-        for (const r of resources) {
-          if (Math.hypot(x - r.x, y - r.y) < 62) { badSpot = true; break; }
+        const nearby = resourceGrid.queryRadius(x, y, 75);
+        for (const r of nearby) {
+          if (Math.hypot(x - r.x, y - r.y) < 64) { badSpot = true; break; }
         }
         if (badSpot) continue;
 
         const hpMap = { tree: 4, rock: 5, iron: 6, gold: 7, gunpowder: 3, berry: 2 };
         const radMap = { tree: 30, rock: 24, iron: 24, gold: 23, gunpowder: 20, berry: 19 };
 
-        resources.push({
+        const resObj = {
           type, x, y,
           radius: radMap[type],
           hp: hpMap[type],
           maxHp: hpMap[type],
           depleted: false,
           respawnTimer: 0,
-          shakeTimer: 0,
-          seed: Math.random() * 100
-        });
+          shakeTimer: 0
+        };
+        resources.push(resObj);
+        resourceGrid.insert(resObj);
         placed++;
       }
     }
 
     /**
      * ============================================================================
-     * 5. ระบบช่องเก็บของ 6 ช่อง (Hotbar) และค่าความทนทาน
+     * 6. ระบบช่องเก็บของ 6 ช่อง (Hotbar) และค่าความทนทาน
      * ============================================================================
      */
     function selectSlot(idx) {
@@ -872,7 +1003,6 @@
       const def = ITEM_DB[itemId];
       if (!def) return false;
 
-      // ถ้าเป็นระเบิดและมีช่องระเบิดอยู่แล้ว ให้บวกจำนวนเพิ่ม
       if (def.kind === 'consumable') {
         const existingIdx = hotbar.findIndex(slot => slot && slot.id === itemId);
         if (existingIdx !== -1) {
@@ -884,12 +1014,8 @@
         }
       }
 
-      // หาช่องว่างแรก
       let targetIdx = hotbar.findIndex(slot => slot === null);
-      if (targetIdx === -1) {
-        // ถ้าเต็ม 6 ช่อง ให้แทนที่ช่องที่กำลังเลือกอยู่
-        targetIdx = selectedSlot;
-      }
+      if (targetIdx === -1) targetIdx = selectedSlot;
 
       hotbar[targetIdx] = {
         id: def.id,
@@ -953,7 +1079,7 @@
 
     /**
      * ============================================================================
-     * 6. ระบบมอนสเตอร์ทั้ง 3 สายพันธุ์
+     * 7. ระบบมอนสเตอร์
      * ============================================================================
      */
     function spawnMonster(type, x, y) {
@@ -997,7 +1123,7 @@
 
     /**
      * ============================================================================
-     * 7. การกระทำของผู้เล่น (เก็บทรัพยากร, โจมตี, ยิงปืน, ขว้างระเบิด, คราฟต์)
+     * 8. การกระทำของผู้เล่น
      * ============================================================================
      */
     function getWeaponStats() {
@@ -1021,7 +1147,6 @@
     function handleInteract() {
       if (gameState !== 'PLAYING') return;
 
-      // 1. ดื่มน้ำจากแม่น้ำหรือบ่อน้ำ
       const nearRiver = getDistanceToRiver(player.x, player.y) <= player.radius + 28;
       let nearPond = false;
       for (const pond of ponds) {
@@ -1044,10 +1169,10 @@
         return;
       }
 
-      // 2. เก็บทรัพยากรใกล้ตัว
+      const nearbyRes = resourceGrid.queryRadius(player.x, player.y, 90);
       let closest = null;
       let minDist = 78;
-      for (const res of resources) {
+      for (const res of nearbyRes) {
         if (res.depleted) continue;
         const d = Math.hypot(player.x - res.x, player.y - res.y);
         if (d < minDist) { minDist = d; closest = res; }
@@ -1065,7 +1190,6 @@
 
         closest.hp -= power;
 
-        // ลดความทนทานเครื่องมือเมื่อขุด/ตัด
         if (getActiveItem() && (wStats.woodPower > 1 || wStats.minePower > 1)) {
           consumeDurability(1);
         }
@@ -1150,7 +1274,6 @@
       player.attackTimer = 0.22;
       player.attackCooldown = wStats.cooldown;
 
-      // กรณีถือปืนคาบศิลา (Ranged Musket)
       if (wStats.id === 'musket') {
         if (inventory.gunpowder <= 0) {
           showToast('⚠️ ไม่มีดินปืน (🧨) สำหรับยิงปืนคาบศิลา!');
@@ -1166,8 +1289,8 @@
           type: 'bullet',
           x: muzzleX,
           y: muzzleY,
-          vx: Math.cos(player.facingAngle) * 780,
-          vy: Math.sin(player.facingAngle) * 780,
+          vx: Math.cos(player.facingAngle) * 820,
+          vy: Math.sin(player.facingAngle) * 820,
           damage: wStats.damage,
           life: 0.7
         });
@@ -1176,15 +1299,14 @@
         return;
       }
 
-      // กรณีถือระเบิดดินปืน (Consumable Bomb)
       if (wStats.id === 'bomb') {
         sfx.swing();
         projectiles.push({
           type: 'bomb',
           x: player.x + Math.cos(player.facingAngle) * 22,
           y: player.y + Math.sin(player.facingAngle) * 22,
-          vx: Math.cos(player.facingAngle) * 380,
-          vy: Math.sin(player.facingAngle) * 380,
+          vx: Math.cos(player.facingAngle) * 390,
+          vy: Math.sin(player.facingAngle) * 390,
           damage: wStats.damage,
           life: 0.75
         });
@@ -1193,7 +1315,6 @@
         return;
       }
 
-      // การโจมตีระยะประชิด (Melee)
       sfx.swing();
       let hitAny = false;
       for (let i = monsters.length - 1; i >= 0; i--) {
@@ -1279,7 +1400,6 @@
         }
       }
 
-      // หักทรัพยากร
       for (const [res, amt] of Object.entries(cost)) {
         inventory[res] -= amt;
       }
@@ -1292,7 +1412,7 @@
       } else if (type === 'campfire') {
         const fx = player.x + Math.cos(player.facingAngle) * 46;
         const fy = player.y + Math.sin(player.facingAngle) * 46;
-        structures.push({ type: 'campfire', x: fx, y: fy, radius: 20, lightRadius: 265, life: 130, maxLife: 130 });
+        structures.push({ type: 'campfire', x: fx, y: fy, radius: 20, lightRadius: 275, life: 130, maxLife: 130 });
         sfx.craft();
         spawnParticles(fx, fy, '#fb923c', 15);
         showToast('🔥 จุดกองไฟสำเร็จ!');
@@ -1318,13 +1438,14 @@
 
     /**
      * ============================================================================
-     * 8. ลูปอัปเดตหลัก (Update Loop)
+     * 9. ลูปอัปเดตหลัก (ปรับแต่งความลื่นไหลสูงสุด)
      * ============================================================================
      */
     function update(dt) {
       if (gameState !== 'PLAYING') return;
 
       if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+      if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - dt * 2.5);
 
       worldTime += dt;
       if (worldTime >= DAY_LENGTH) {
@@ -1340,11 +1461,30 @@
         showToast('🌙 รัตติกาลมาเยือน! เหล่าอสูรแห่งความมืดเริ่มออกล่า');
       }
 
+      weatherTimer -= dt;
+      if (weatherTimer <= 0) {
+        const roll = Math.random();
+        if (weather === 'CLEAR') {
+          weather = roll < 0.6 ? 'RAIN' : 'STORM';
+          weatherTimer = 35 + Math.random() * 25;
+          showToast(weather === 'STORM' ? '⛈️ พายุฝนฟ้าคะนองกำลังก่อตัว!' : '🌧️ ฝนเริ่มตกลงมาโปรยปราย...');
+        } else {
+          weather = 'CLEAR';
+          weatherTimer = 60 + Math.random() * 40;
+          showToast('🌤️ ท้องฟ้าเริ่มปลอดโปร่งแล้ว');
+        }
+      }
+
+      if (weather === 'STORM' && Math.random() < 0.004) {
+        lightningFlash = 0.85;
+        sfx.thunder();
+      }
+
       if (isNight && daysSurvived >= 2 && !bossSpawnedTonight) {
         bossSpawnedTonight = true;
         const angle = Math.random() * Math.PI * 2;
-        const bx = Math.max(120, Math.min(WORLD_WIDTH - 120, player.x + Math.cos(angle) * 620));
-        const by = Math.max(120, Math.min(WORLD_HEIGHT - 120, player.y + Math.sin(angle) * 620));
+        const bx = Math.max(150, Math.min(WORLD_WIDTH - 150, player.x + Math.cos(angle) * 650));
+        const by = Math.max(150, Math.min(WORLD_HEIGHT - 150, player.y + Math.sin(angle) * 650));
         spawnMonster('boss', bx, by);
       }
 
@@ -1362,8 +1502,6 @@
 
       const isMoving = Math.hypot(moveX, moveY) > 0.08;
       const wantsSprint = (keys['shift'] || touchSprinting) && isMoving && player.stamina > 5;
-
-      // เดินลุยแม่น้ำจะช้าลงเล็กน้อย
       const inRiver = getDistanceToRiver(player.x, player.y) < 0;
 
       if (isMoving) {
@@ -1389,8 +1527,20 @@
           player.y = Math.max(player.radius, Math.min(WORLD_HEIGHT - player.radius, nextY));
         }
 
-        if (inRiver && Math.random() < 0.25) {
-          spawnParticles(player.x, player.y + 8, '#bae6fd', 1, 35);
+        player.footprintTimer += dt;
+        if (player.footprintTimer >= (wantsSprint ? 0.16 : 0.24)) {
+          player.footprintTimer = 0;
+          if (inRiver) {
+            spawnParticles(player.x, player.y + 8, '#bae6fd', 2, 45);
+          } else {
+            footprints.push({
+              x: player.x,
+              y: player.y + 10,
+              angle: player.facingAngle,
+              life: 4.5
+            });
+            if (footprints.length > 90) footprints.shift();
+          }
         }
       } else {
         player.walkCycle = 0;
@@ -1406,7 +1556,6 @@
       if (player.attackCooldown > 0) player.attackCooldown -= dt;
       if (player.invulnTimer > 0) player.invulnTimer -= dt;
 
-      // ถ้าถือตะเกียงทองคำอยู่ตอนกลางคืน จะค่อยๆ ใช้ความทนทาน
       const activeItem = getActiveItem();
       if (activeItem && activeItem.id === 'lantern' && isNight) {
         activeItem.durability -= dt;
@@ -1418,7 +1567,6 @@
         renderHotbarUI();
       }
 
-      // ลดความหิวและความกระหายน้ำช้าลง 50%
       player.hunger = Math.max(0, player.hunger - HUNGER_DRAIN_RATE * dt);
       player.thirst = Math.max(0, player.thirst - THIRST_DRAIN_RATE * dt);
 
@@ -1439,7 +1587,7 @@
           if (Math.hypot(player.x - s.x, player.y - s.y) < s.lightRadius * 0.65) {
             nearCampfire = true;
           }
-          if (Math.random() < 0.3) {
+          if (Math.random() < 0.25) {
             spawnParticles(s.x + (Math.random() - 0.5) * 14, s.y - 6, '#fb923c', 1, 45);
           }
           if (s.life <= 0) {
@@ -1455,7 +1603,8 @@
         player.hp = Math.min(player.maxHp, player.hp + 5.0 * dt);
       }
 
-      for (const res of resources) {
+      for (let i = 0; i < resources.length; i++) {
+        const res = resources[i];
         if (res.shakeTimer > 0) res.shakeTimer -= dt;
         if (res.depleted) {
           res.respawnTimer -= dt;
@@ -1467,20 +1616,19 @@
       }
 
       const regularCount = monsters.filter(m => m.type !== 'boss').length;
-      const maxRegular = isNight ? Math.min(10, 3 + daysSurvived) : 2;
-      if (regularCount < maxRegular && Math.random() < (isNight ? 0.026 : 0.004)) {
+      const maxRegular = isNight ? Math.min(12, 4 + daysSurvived) : 3;
+      if (regularCount < maxRegular && Math.random() < (isNight ? 0.028 : 0.004)) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = 560 + Math.random() * 180;
-        const mx = Math.max(60, Math.min(WORLD_WIDTH - 60, player.x + Math.cos(angle) * dist));
-        const my = Math.max(60, Math.min(WORLD_HEIGHT - 60, player.y + Math.sin(angle) * dist));
+        const dist = 600 + Math.random() * 220;
+        const mx = Math.max(80, Math.min(WORLD_WIDTH - 80, player.x + Math.cos(angle) * dist));
+        const my = Math.max(80, Math.min(WORLD_HEIGHT - 80, player.y + Math.sin(angle) * dist));
         const biomeId = getBiomeAt(mx, my).id;
-        const mType = (biomeId === 'highland' || (isNight && Math.random() < 0.32)) ? 'golem' : 'wolf';
+        const mType = (biomeId === 'highland' || (isNight && Math.random() < 0.34)) ? 'golem' : 'wolf';
         spawnMonster(mType, mx, my);
       }
 
       updateMonsters(dt);
 
-      // อัปเดตกระสุนปืนคาบศิลาและระเบิดดินปืน
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const proj = projectiles[i];
         proj.x += proj.vx * dt;
@@ -1501,17 +1649,15 @@
               break;
             }
           }
-          if (hit || proj.life <= 0) {
-            projectiles.splice(i, 1);
-          }
+          if (hit || proj.life <= 0) projectiles.splice(i, 1);
         } else if (proj.type === 'bomb') {
           proj.vx *= 0.96;
           proj.vy *= 0.96;
           if (proj.life <= 0) {
             sfx.explosion();
             screenShake = 0.45;
-            spawnParticles(proj.x, proj.y, '#fb923c', 26, 190);
-            spawnParticles(proj.x, proj.y, '#facc15', 16, 130);
+            spawnParticles(proj.x, proj.y, '#fb923c', 24, 190);
+            spawnParticles(proj.x, proj.y, '#facc15', 14, 130);
             shockwaves.push({
               x: proj.x, y: proj.y, radius: 15, speed: 340, life: 0.35,
               damage: 0, color: '#fb923c', hitPlayer: true, sourceName: ''
@@ -1543,10 +1689,15 @@
         if (sw.life <= 0) shockwaves.splice(i, 1);
       }
 
-      for (const ff of fireflies) {
-        ff.phase += dt * 2.8;
-        ff.x += Math.cos(ff.phase * 0.6) * ff.speed * dt;
-        ff.y += Math.sin(ff.phase * 0.5) * ff.speed * dt;
+      for (let i = 0; i < mistClouds.length; i++) {
+        const mc = mistClouds[i];
+        mc.x += mc.vx * dt;
+        if (mc.x > WORLD_WIDTH + 300) mc.x = -300;
+      }
+
+      for (let i = footprints.length - 1; i >= 0; i--) {
+        footprints[i].life -= dt;
+        if (footprints[i].life <= 0) footprints.splice(i, 1);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1564,6 +1715,18 @@
         if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
 
+      if (weather !== 'CLEAR') {
+        for (let i = 0; i < raindrops.length; i++) {
+          const rd = raindrops[i];
+          rd.x -= rd.speed * 0.25 * dt;
+          rd.y += rd.speed * dt;
+          if (rd.y > canvas.height) {
+            rd.y = -20;
+            rd.x = Math.random() * (canvas.width + 200);
+          }
+        }
+      }
+
       if (player.hp <= 0) {
         player.hp = 0;
         triggerGameOver();
@@ -1574,6 +1737,12 @@
       camera.y = player.y - canvas.height / 2;
 
       updateHUD();
+
+      minimapTimer += dt;
+      if (minimapTimer >= 0.12) {
+        minimapTimer = 0;
+        drawMinimap();
+      }
     }
 
     function damagePlayer(amount, reason) {
@@ -1772,7 +1941,9 @@
       for (const p of ponds) {
         if (Math.hypot(x - p.x, y - p.y) < radius + p.radius - 8) return true;
       }
-      for (const r of resources) {
+      const nearbyRes = resourceGrid.queryRadius(x, y, 75);
+      for (let i = 0; i < nearbyRes.length; i++) {
+        const r = nearbyRes[i];
         if (!r.depleted && r.type !== 'berry' && r.type !== 'gunpowder') {
           if (Math.hypot(x - r.x, y - r.y) < radius + r.radius - 8) return true;
         }
@@ -1787,58 +1958,99 @@
 
     /**
      * ============================================================================
-     * 9. ระบบวาดกราฟิกแบบสมจริง (Realistic River, Trees, Ores, Y-Sorting)
+     * 10. ระบบวาดกราฟิกแบบสมจริง (Culling + Spatial Grid + Weather + Lighting)
      * ============================================================================
      */
     function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const viewMinX = camera.x - 140;
+      const viewMaxX = camera.x + canvas.width + 140;
+      const viewMinY = camera.y - 140;
+      const viewMaxY = camera.y + canvas.height + 140;
+
+      const dayProgress = Math.min(1, worldTime / (DAY_LENGTH * 0.6));
+      const shadowShiftX = (dayProgress - 0.5) * 28;
+      const shadowShiftY = 12 + Math.abs(dayProgress - 0.5) * 14;
+
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.save();
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * 14 * screenShake : 0;
       const shakeY = screenShake > 0 ? (Math.random() - 0.5) * 14 * screenShake : 0;
       ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
 
-      // พื้น 4 ไบโอม
-      ctx.fillStyle = '#162c20';
-      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      ctx.fillStyle = '#152a1e';
+      ctx.fillRect(Math.max(0, viewMinX), Math.max(0, viewMinY), Math.min(WORLD_WIDTH, viewMaxX) - Math.max(0, viewMinX), Math.min(WORLD_HEIGHT, viewMaxY) - Math.max(0, viewMinY));
 
-      ctx.fillStyle = '#11261b';
-      ctx.fillRect(0, 0, 2250, 2350);
-
-      ctx.fillStyle = '#2a2621';
-      ctx.fillRect(2950, 0, WORLD_WIDTH - 2950, 2450);
-
-      ctx.fillStyle = '#16221d';
-      ctx.fillRect(0, 3350, WORLD_WIDTH, WORLD_HEIGHT - 3350);
+      if (viewMinX < 3350 && viewMinY < 3500) {
+        ctx.fillStyle = '#102419';
+        ctx.fillRect(0, 0, 3350, 3500);
+      }
+      if (viewMaxX > 4450 && viewMinY < 3650) {
+        ctx.fillStyle = '#28241f';
+        ctx.fillRect(4450, 0, WORLD_WIDTH - 4450, 3650);
+      }
+      if (viewMaxY > 5050) {
+        ctx.fillStyle = '#14201b';
+        ctx.fillRect(0, 5050, WORLD_WIDTH, WORLD_HEIGHT - 5050);
+      }
 
       const now = performance.now() * 0.003;
 
-      // วาดแม่น้ำสายคดเคี้ยวสมจริง (ตลิ่งดินทราย -> น้ำตื้น -> ร่องน้ำลึก -> ระลอกคลื่น)
-      drawRealisticRiver(now);
+      drawRealisticRiver(now, viewMinX, viewMaxX, viewMinY, viewMaxY);
 
-      // กอหญ้าพลิ้วไหว
-      for (const g of grassTufts) {
-        if (g.x < camera.x - 40 || g.x > camera.x + canvas.width + 40 ||
-            g.y < camera.y - 40 || g.y > camera.y + canvas.height + 40) continue;
-        ctx.strokeStyle = getBiomeAt(g.x, g.y).grassStroke;
-        ctx.lineWidth = 2;
-        const sway = Math.sin(now + g.swayOffset) * 3;
+      const visibleFoliage = foliageGrid.queryRect(viewMinX, viewMinY, viewMaxX, viewMaxY);
+      ctx.lineWidth = 2;
+      for (let i = 0; i < visibleFoliage.length; i++) {
+        const f = visibleFoliage[i];
+        if (f.kind === 'grass') {
+          ctx.strokeStyle = getBiomeAt(f.x, f.y).grassStroke;
+          const sway = Math.sin(now + f.swayOffset) * 3;
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(f.x - 4 * f.scale + sway, f.y - 9 * f.scale);
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(f.x + 4 * f.scale + sway, f.y - 8 * f.scale);
+          ctx.stroke();
+        } else if (f.kind === 'flower') {
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.kind === 'mud') {
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y, f.r, f.r * 0.55, f.angle, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < footprints.length; i++) {
+        const fp = footprints[i];
+        if (fp.x < viewMinX || fp.x > viewMaxX || fp.y < viewMinY || fp.y > viewMaxY) continue;
+        ctx.save();
+        ctx.translate(fp.x, fp.y);
+        ctx.rotate(fp.angle);
+        ctx.fillStyle = `rgba(10, 15, 12, ${Math.min(0.32, fp.life * 0.08)})`;
         ctx.beginPath();
-        ctx.moveTo(g.x, g.y);
-        ctx.lineTo(g.x - 4 * g.scale + sway, g.y - 9 * g.scale);
-        ctx.moveTo(g.x, g.y);
-        ctx.lineTo(g.x + 4 * g.scale + sway, g.y - 8 * g.scale);
-        ctx.stroke();
+        ctx.ellipse(0, -4, 4.5, 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(3, 4, 4.5, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 8;
       ctx.strokeRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-      // บ่อน้ำธรรมชาติ
       for (const p of ponds) {
-        if (p.x < camera.x - 160 || p.x > camera.x + canvas.width + 160 ||
-            p.y < camera.y - 160 || p.y > camera.y + canvas.height + 160) continue;
+        if (p.x + p.radius < viewMinX || p.x - p.radius > viewMaxX ||
+            p.y + p.radius < viewMinY || p.y - p.radius > viewMaxY) continue;
 
         ctx.fillStyle = '#7c6556';
         ctx.beginPath();
@@ -1861,28 +2073,21 @@
         ctx.stroke();
       }
 
-      // จัดเรียงลำดับ Y-Sorting
       const renderables = [];
 
       for (const s of structures) {
-        if (s.x < camera.x - 180 || s.x > camera.x + canvas.width + 180 ||
-            s.y < camera.y - 180 || s.y > camera.y + canvas.height + 180) continue;
-        renderables.push({
-          y: s.y,
-          draw: () => drawStructure(s)
-        });
+        if (s.x < viewMinX || s.x > viewMaxX || s.y < viewMinY || s.y > viewMaxY) continue;
+        renderables.push({ y: s.y, draw: () => drawStructure(s) });
       }
 
-      for (const r of resources) {
-        if (r.x < camera.x - 110 || r.x > camera.x + canvas.width + 110 ||
-            r.y < camera.y - 110 || r.y > camera.y + canvas.height + 110) continue;
-        renderables.push({
-          y: r.y,
-          draw: () => drawRealisticResource(r)
-        });
+      const visibleRes = resourceGrid.queryRect(viewMinX, viewMinY, viewMaxX, viewMaxY);
+      for (let i = 0; i < visibleRes.length; i++) {
+        const r = visibleRes[i];
+        renderables.push({ y: r.y, draw: () => drawRealisticResource(r, shadowShiftX, shadowShiftY) });
       }
 
       for (const m of monsters) {
+        if (m.x < viewMinX || m.x > viewMaxX || m.y < viewMinY || m.y > viewMaxY) continue;
         renderables.push({
           y: m.y,
           draw: () => {
@@ -1894,18 +2099,14 @@
       }
 
       if (player.x !== undefined) {
-        renderables.push({
-          y: player.y,
-          draw: () => drawHeroCharacter()
-        });
+        renderables.push({ y: player.y, draw: () => drawHeroCharacter(shadowShiftX, shadowShiftY) });
       }
 
       renderables.sort((a, b) => a.y - b.y);
-      for (const item of renderables) {
-        item.draw();
+      for (let i = 0; i < renderables.length; i++) {
+        renderables[i].draw();
       }
 
-      // กระสุนปืน & ระเบิดที่ลอยอยู่
       for (const proj of projectiles) {
         if (proj.type === 'bullet') {
           ctx.fillStyle = '#fde047';
@@ -1938,7 +2139,8 @@
         ctx.restore();
       }
 
-      for (const p of particles) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         ctx.globalAlpha = Math.max(0, p.life * 2);
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -1947,9 +2149,36 @@
       }
       ctx.globalAlpha = 1;
 
+      for (let i = 0; i < mistClouds.length; i++) {
+        const mc = mistClouds[i];
+        if (mc.x + mc.rx < viewMinX || mc.x - mc.rx > viewMaxX ||
+            mc.y + mc.ry < viewMinY || mc.y - mc.ry > viewMaxY) continue;
+        ctx.fillStyle = `rgba(203, 213, 225, ${weather !== 'CLEAR' ? mc.alpha * 1.8 : mc.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(mc.x, mc.y, mc.rx, mc.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
 
-      drawDayNightLighting();
+      if (weather !== 'CLEAR') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < raindrops.length; i++) {
+          const rd = raindrops[i];
+          ctx.moveTo(rd.x, rd.y);
+          ctx.lineTo(rd.x - rd.len * 0.25, rd.y + rd.len);
+        }
+        ctx.stroke();
+      }
+
+      if (lightningFlash > 0) {
+        ctx.fillStyle = `rgba(224, 242, 254, ${lightningFlash * 0.45})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      drawDayNightLighting(now);
 
       ctx.save();
       ctx.translate(-camera.x, -camera.y);
@@ -1963,73 +2192,62 @@
         ctx.fillText(ft.text, ft.x, ft.y);
       }
       ctx.restore();
-
-      drawMinimap();
     }
 
-    /**
-     * วาดแม่น้ำสายคดเคี้ยวแบบหลายชั้น (ตลิ่งทราย + น้ำตื้น + ร่องน้ำลึก + เส้นกระแสน้ำ)
-     */
-    function drawRealisticRiver(now) {
-      if (riverPoints.length < 2) return;
-
+    function drawRealisticRiver(now, viewMinX, viewMaxX, viewMinY, viewMaxY) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      const buildRiverPath = () => {
-        ctx.beginPath();
-        ctx.moveTo(riverPoints[0].x, riverPoints[0].y);
-        for (let i = 1; i < riverPoints.length - 1; i++) {
-          const xc = (riverPoints[i].x + riverPoints[i + 1].x) / 2;
-          const yc = (riverPoints[i].y + riverPoints[i + 1].y) / 2;
-          ctx.quadraticCurveTo(riverPoints[i].x, riverPoints[i].y, xc, yc);
-        }
-      };
+      const startIdx = Math.max(0, Math.floor((viewMinY + 100) / 70) - 2);
+      const endIdx = Math.min(riverPoints.length - 1, Math.ceil((viewMaxY + 100) / 70) + 2);
 
-      // ชั้นที่ 1: ตลิ่งดินทรายริมแม่น้ำ
-      buildRiverPath();
-      ctx.strokeStyle = '#7c6652';
-      ctx.lineWidth = 172;
-      ctx.stroke();
+      if (endIdx > startIdx) {
+        const buildMainPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(riverPoints[startIdx].x, riverPoints[startIdx].y);
+          for (let i = startIdx + 1; i < endIdx; i++) {
+            const xc = (riverPoints[i].x + riverPoints[i + 1].x) / 2;
+            const yc = (riverPoints[i].y + riverPoints[i + 1].y) / 2;
+            ctx.quadraticCurveTo(riverPoints[i].x, riverPoints[i].y, xc, yc);
+          }
+        };
 
-      // ชั้นที่ 2: ขอบน้ำตื้นสีฟ้าใส
-      buildRiverPath();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 144;
-      ctx.stroke();
+        buildMainPath(); ctx.strokeStyle = '#7c6652'; ctx.lineWidth = 182; ctx.stroke();
+        buildMainPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 152; ctx.stroke();
+        buildMainPath(); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 124; ctx.stroke();
+        buildMainPath(); ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 76; ctx.stroke();
 
-      // ชั้นที่ 3: ร่องน้ำหลัก
-      buildRiverPath();
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 118;
-      ctx.stroke();
+        buildMainPath();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.36)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([28, 36]);
+        ctx.lineDashOffset = -now * 28;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
-      // ชั้นที่ 4: ร่องน้ำลึกตรงกลาง
-      buildRiverPath();
-      ctx.strokeStyle = '#0369a1';
-      ctx.lineWidth = 72;
-      ctx.stroke();
-
-      // ชั้นที่ 5: ระลอกคลื่นกระแสน้ำไหล
-      buildRiverPath();
-      ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([28, 36]);
-      ctx.lineDashOffset = -now * 28;
-      ctx.stroke();
-      ctx.setLineDash([]);
+      if (viewMaxX > 3150 && viewMaxY > 2100 && viewMinY < 5800 && tributaryPoints.length > 2) {
+        const buildTribPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(tributaryPoints[0].x, tributaryPoints[0].y);
+          for (let i = 1; i < tributaryPoints.length - 1; i++) {
+            const xc = (tributaryPoints[i].x + tributaryPoints[i + 1].x) / 2;
+            const yc = (tributaryPoints[i].y + tributaryPoints[i + 1].y) / 2;
+            ctx.quadraticCurveTo(tributaryPoints[i].x, tributaryPoints[i].y, xc, yc);
+          }
+        };
+        buildTribPath(); ctx.strokeStyle = '#7c6652'; ctx.lineWidth = 114; ctx.stroke();
+        buildTribPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 94; ctx.stroke();
+        buildTribPath(); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 74; ctx.stroke();
+      }
 
       ctx.restore();
     }
 
-    /**
-     * วาดทรัพยากรแบบสมจริงมีมิติ (ต้นไม้มีลำต้น ราก พุ่มใบซ้อนแสงเงา / สายแร่หินผลึกเหล็ก ทองคำ กองดินปืน)
-     */
-    function drawRealisticResource(r) {
+    function drawRealisticResource(r, shadowShiftX, shadowShiftY) {
       if (r.depleted) {
         if (r.type === 'tree') {
-          // ตอไม้ถูกตัด
           ctx.fillStyle = '#5c3a21';
           ctx.beginPath();
           ctx.arc(r.x, r.y + 4, 11, 0, Math.PI * 2);
@@ -2052,24 +2270,21 @@
       const biome = getBiomeAt(r.x, r.y);
 
       if (r.type === 'tree') {
-        // เงาพุ่มไม้ทอดยาวสมจริง
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
         ctx.beginPath();
-        ctx.ellipse(rx + 12, r.y + 12, r.radius * 1.15, r.radius * 0.72, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(rx + shadowShiftX, r.y + shadowShiftY, r.radius * 1.18, r.radius * 0.68, 0.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // ลำต้นและโคนรากไม้
         ctx.fillStyle = '#4a2c18';
         ctx.beginPath();
         ctx.roundRect(rx - 7, r.y - 18, 14, 28, 4);
         ctx.fill();
 
         if (biome.id === 'pine') {
-          // ต้นสนทรงกรวยซ้อน 3 ชั้น
           const layers = [
-            { yOff: -12, w: 30, h: 32, col: '#0b3b24' },
-            { yOff: -28, w: 24, h: 28, col: '#13663e' },
-            { yOff: -42, w: 17, h: 24, col: '#22995f' }
+            { yOff: -12, w: 30, h: 32, col: '#09331f' },
+            { yOff: -28, w: 24, h: 28, col: '#125c38' },
+            { yOff: -42, w: 17, h: 24, col: '#1f8a55' }
           ];
           for (const L of layers) {
             ctx.fillStyle = L.col;
@@ -2081,7 +2296,6 @@
             ctx.fill();
           }
         } else {
-          // ต้นไม้ใบกว้างทรงพุ่มหลายก้อนซ้อนแสงเงา
           ctx.fillStyle = biome.treeDark;
           ctx.beginPath();
           ctx.arc(rx, r.y - 24, r.radius, 0, Math.PI * 2);
@@ -2101,13 +2315,11 @@
           ctx.fill();
         }
       } else if (r.type === 'rock' || r.type === 'iron' || r.type === 'gold') {
-        // เงาก้อนหิน
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
         ctx.beginPath();
-        ctx.ellipse(rx + 6, r.y + 8, r.radius * 1.05, r.radius * 0.65, 0, 0, Math.PI * 2);
+        ctx.ellipse(rx + shadowShiftX * 0.5, r.y + 8, r.radius * 1.05, r.radius * 0.65, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // รูปทรงหินหลายเหลี่ยมสมจริง
         ctx.fillStyle = r.type === 'iron' ? '#334155' : r.type === 'gold' ? '#44403c' : '#475569';
         ctx.beginPath();
         ctx.moveTo(rx - r.radius, r.y + 5);
@@ -2118,7 +2330,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // หน้าตัดรับแสงด้านบน
         ctx.fillStyle = r.type === 'iron' ? '#64748b' : r.type === 'gold' ? '#78716c' : '#94a3b8';
         ctx.beginPath();
         ctx.moveTo(rx - r.radius * 0.6, r.y - 4);
@@ -2128,7 +2339,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // ผลึกแร่เหล็ก / สายแร่ทองคำฝังในเนื้อหิน
         if (r.type === 'iron' || r.type === 'gold') {
           ctx.fillStyle = r.type === 'iron' ? '#38bdf8' : '#facc15';
           for (const [vx, vy, vr] of [[-7, -5, 4], [6, -3, 3.5], [0, 3, 4], [-3, -11, 3]]) {
@@ -2138,7 +2348,6 @@
           }
         }
       } else if (r.type === 'gunpowder') {
-        // กองแร่กำมะถัน / ดินปืนสีส้มอมดำ
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
         ctx.ellipse(rx, r.y + 6, 20, 10, 0, 0, Math.PI * 2);
@@ -2240,7 +2449,7 @@
       }
     }
 
-    function drawHeroCharacter() {
+    function drawHeroCharacter(shadowShiftX, shadowShiftY) {
       ctx.save();
       ctx.translate(player.x, player.y);
 
@@ -2262,7 +2471,7 @@
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
       ctx.beginPath();
-      ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(shadowShiftX * 0.35, 12, 16, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.rotate(player.facingAngle);
@@ -2296,7 +2505,6 @@
       ctx.arc(6 - armSwing, -13, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      // แขนขวา + อาวุธตามช่องที่เลือก
       const swingOffset = player.attackTimer > 0 ? Math.sin((player.attackTimer / 0.22) * Math.PI) * 1.1 : 0;
       ctx.save();
       ctx.rotate(-0.35 + swingOffset);
@@ -2612,24 +2820,21 @@
       ctx.fillRect(-w / 2, offsetY, w * Math.max(0, m.hp / m.maxHp), 5);
     }
 
-    function drawDayNightLighting() {
-      let darkness = 0;
+    function drawDayNightLighting(now) {
+      let darkness = weather !== 'CLEAR' ? 0.18 : 0;
       const ratio = worldTime / DAY_LENGTH;
       if (ratio >= 0.5 && ratio < 0.6) {
-        darkness = ((ratio - 0.5) / 0.1) * 0.84;
+        darkness = Math.max(darkness, ((ratio - 0.5) / 0.1) * 0.84);
       } else if (ratio >= 0.6 && ratio < 0.92) {
-        darkness = 0.84;
+        darkness = 0.85;
       } else if (ratio >= 0.92) {
-        darkness = (1 - (ratio - 0.92) / 0.08) * 0.84;
+        darkness = Math.max(darkness, (1 - (ratio - 0.92) / 0.08) * 0.84);
       }
 
       if (darkness <= 0.02) return;
 
-      const lightCanvas = document.createElement('canvas');
-      lightCanvas.width = canvas.width;
-      lightCanvas.height = canvas.height;
-      const lctx = lightCanvas.getContext('2d');
-
+      lctx.globalCompositeOperation = 'source-over';
+      lctx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
       lctx.fillStyle = `rgba(5, 9, 22, ${darkness})`;
       lctx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
 
@@ -2639,7 +2844,7 @@
       const py = player.y - camera.y;
       const activeItem = getActiveItem();
       const hasLantern = activeItem && activeItem.id === 'lantern';
-      const pRadius = hasLantern ? 285 : 130;
+      const pRadius = hasLantern ? 295 : 135;
 
       const pGrad = lctx.createRadialGradient(px, py, 25, px, py, pRadius);
       pGrad.addColorStop(0, 'rgba(0,0,0,0.98)');
@@ -2653,7 +2858,8 @@
         if (s.type === 'campfire') {
           const sx = s.x - camera.x;
           const sy = s.y - camera.y;
-          const r = s.lightRadius + Math.sin(performance.now() * 0.012) * 10;
+          if (sx < -300 || sx > lightCanvas.width + 300 || sy < -300 || sy > lightCanvas.height + 300) continue;
+          const r = s.lightRadius + Math.sin(now * 4) * 10;
           const fGrad = lctx.createRadialGradient(sx, sy, 20, sx, sy, r);
           fGrad.addColorStop(0, 'rgba(0,0,0,1)');
           fGrad.addColorStop(0.7, 'rgba(0,0,0,0.75)');
@@ -2667,20 +2873,25 @@
 
       ctx.drawImage(lightCanvas, 0, 0);
 
-      // หิ่งห้อยเรืองแสงยามค่ำคืน
-      ctx.save();
-      ctx.translate(-camera.x, -camera.y);
-      ctx.globalCompositeOperation = 'lighter';
-      for (const ff of fireflies) {
-        if (ff.x < camera.x - 40 || ff.x > camera.x + canvas.width + 40 ||
-            ff.y < camera.y - 40 || ff.y > camera.y + canvas.height + 40) continue;
-        const alpha = (Math.sin(ff.phase) + 1) * 0.35 * darkness;
-        ctx.fillStyle = `rgba(190, 242, 100, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(ff.x, ff.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+      if (isNight) {
+        ctx.save();
+        ctx.translate(-camera.x, -camera.y);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < fireflies.length; i++) {
+          const ff = fireflies[i];
+          if (ff.x < camera.x - 40 || ff.x > camera.x + canvas.width + 40 ||
+              ff.y < camera.y - 40 || ff.y > camera.y + canvas.height + 40) continue;
+          const phase = now + ff.phase;
+          const fx = ff.x + Math.cos(phase * 0.8) * 14;
+          const fy = ff.y + Math.sin(phase * 0.7) * 14;
+          const alpha = (Math.sin(phase * 2) + 1) * 0.35 * darkness;
+          ctx.fillStyle = `rgba(190, 242, 100, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     function drawMinimap() {
@@ -2693,22 +2904,31 @@
       mctx.fillStyle = '#0b1912';
       mctx.fillRect(0, 0, mw, mh);
 
-      // 4 ไบโอมบนมินิแมพ
       mctx.fillStyle = 'rgba(20, 83, 45, 0.55)';
-      mctx.fillRect(0, 0, 2250 * scaleX, 2350 * scaleY);
+      mctx.fillRect(0, 0, 3350 * scaleX, 3500 * scaleY);
       mctx.fillStyle = 'rgba(87, 83, 78, 0.55)';
-      mctx.fillRect(2950 * scaleX, 0, (WORLD_WIDTH - 2950) * scaleX, 2450 * scaleY);
+      mctx.fillRect(4450 * scaleX, 0, (WORLD_WIDTH - 4450) * scaleX, 3650 * scaleY);
       mctx.fillStyle = 'rgba(30, 58, 50, 0.65)';
-      mctx.fillRect(0, 3350 * scaleY, mw, (WORLD_HEIGHT - 3350) * scaleY);
+      mctx.fillRect(0, 5050 * scaleY, mw, (WORLD_HEIGHT - 5050) * scaleY);
 
-      // วาดแม่น้ำสายคดเคี้ยวบนมินิแมพ
       if (riverPoints.length > 1) {
         mctx.strokeStyle = '#0ea5e9';
-        mctx.lineWidth = 3.5;
+        mctx.lineWidth = 3;
         mctx.beginPath();
         mctx.moveTo(riverPoints[0].x * scaleX, riverPoints[0].y * scaleY);
-        for (let i = 1; i < riverPoints.length; i += 3) {
+        for (let i = 1; i < riverPoints.length; i += 4) {
           mctx.lineTo(riverPoints[i].x * scaleX, riverPoints[i].y * scaleY);
+        }
+        mctx.stroke();
+      }
+
+      if (tributaryPoints.length > 1) {
+        mctx.strokeStyle = '#38bdf8';
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.moveTo(tributaryPoints[0].x * scaleX, tributaryPoints[0].y * scaleY);
+        for (let i = 1; i < tributaryPoints.length; i += 4) {
+          mctx.lineTo(tributaryPoints[i].x * scaleX, tributaryPoints[i].y * scaleY);
         }
         mctx.stroke();
       }
@@ -2741,12 +2961,16 @@
         mctx.beginPath();
         mctx.arc(player.x * scaleX, player.y * scaleY, 3.5, 0, Math.PI * 2);
         mctx.fill();
+
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        mctx.lineWidth = 1;
+        mctx.strokeRect(camera.x * scaleX, camera.y * scaleY, canvas.width * scaleX, canvas.height * scaleY);
       }
     }
 
     /**
      * ============================================================================
-     * 10. อัปเดต UI และหน้าจอสถานะ
+     * 11. อัปเดต UI และหน้าจอสถานะ
      * ============================================================================
      */
     function updateHUD() {
@@ -2762,12 +2986,14 @@
       document.getElementById('staminaBar').style.width = `${Math.max(0, player.stamina)}%`;
       document.getElementById('staminaText').textContent = `${Math.ceil(player.stamina)}%`;
 
+      const weatherText = weather === 'STORM' ? 'พายุฝนฟ้าคะนอง' : weather === 'RAIN' ? 'ฝนตก' : 'แจ่มใส';
       document.getElementById('dayCount').textContent = daysSurvived;
-      document.getElementById('timeIcon').textContent = isNight ? '🌙' : '☀️';
-      document.getElementById('timeLabel').textContent = isNight ? 'กลางคืน (ระวังภัย!)' : 'กลางวัน';
+      document.getElementById('timeIcon').textContent = weather === 'STORM' ? '⛈️' : weather === 'RAIN' ? '🌧️' : (isNight ? '🌙' : '☀️');
+      document.getElementById('timeLabel').textContent = `${isNight ? 'กลางคืน' : 'กลางวัน'} • ${weatherText}`;
 
       if (player.x !== undefined) {
         document.getElementById('biomeBadge').textContent = getBiomeAt(player.x, player.y).label;
+        document.getElementById('coordsText').textContent = `${Math.round(player.x)}, ${Math.round(player.y)}`;
       }
 
       document.getElementById('woodCount').textContent = inventory.wood;
@@ -2792,7 +3018,6 @@
         bossHud.classList.add('hidden');
       }
 
-      // อัปเดตสถานะปุ่มคราฟต์ (สามารถสร้างซ้ำได้ตลอดเมื่อมีของครบ!)
       document.getElementById('btnCraftSpear').disabled = inventory.wood < 4;
       document.getElementById('btnCraftStoneAxe').disabled = !(inventory.wood >= 3 && inventory.stone >= 3);
       document.getElementById('btnCraftIronSword').disabled = !(inventory.wood >= 2 && inventory.iron >= 3);
@@ -2819,12 +3044,14 @@
 
     /**
      * ============================================================================
-     * 11. ตัวจัดการอินพุต
+     * 12. ตัวจัดการอินพุต
      * ============================================================================
      */
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      lightCanvas.width = canvas.width;
+      lightCanvas.height = canvas.height;
       if (player.x !== undefined) {
         camera.x = player.x - canvas.width / 2;
         camera.y = player.y - canvas.height / 2;
@@ -2946,7 +3173,7 @@
       document.getElementById('hudContainer').classList.remove('hidden');
       initGame();
       gameState = 'PLAYING';
-      showToast('☀️ สำรวจแม่น้ำ ป่าสน และสายแร่ เพื่อคราฟต์อาวุธใส่ช่อง 1-6!');
+      showToast('☀️ สำรวจแผนที่ขนาดใหญ่ 7800x7800 และแควน้ำสาขา!');
     });
 
     document.getElementById('pauseBtn').addEventListener('click', () => {
@@ -2981,12 +3208,22 @@
 
     /**
      * ============================================================================
-     * 12. ลูปเรนเดอร์หลัก
+     * 13. ลูปเรนเดอร์หลัก + ตัวนับ FPS
      * ============================================================================
      */
     function gameLoop(timestamp) {
       const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0);
       lastTime = timestamp;
+
+      frameCount++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        fpsCounter = Math.round(frameCount / fpsTimer);
+        frameCount = 0;
+        fpsTimer = 0;
+        const fpsEl = document.getElementById('fpsBadge');
+        if (fpsEl) fpsEl.textContent = `${fpsCounter} FPS`;
+      }
 
       update(dt);
       draw();
